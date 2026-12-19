@@ -4,6 +4,8 @@ A small digital health side project focused on mindfulness, self-reflection and 
 
 The idea is to create a calm and accessible space to check in with yourself, reflect on your day and explore your personal wellbeing over time.
 
+[View live demo ↗](https://mindful-journal-hazel.vercel.app/)
+
 ## Preview
 
 ![Mindful Journal design preview: Today, Check-in and Insights screens](assets/preview.webp)
