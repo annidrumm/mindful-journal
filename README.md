@@ -37,4 +37,4 @@ HTML · CSS · JavaScript
 
 A personal portfolio project exploring digital health and user-centred product design.
 
-All demo data is fictional. Changes are kept in memory during the current session and reset when switching scenarios.
+All demo data is fictional. Changes only last for the current session and reset when switching scenarios.
