@@ -25,7 +25,9 @@ The interactive prototype includes three data states to explore how the experien
 - **First entries:** Initial reflections and a simple weekly overview.
 - **Over time:** Personal insights based on several weeks of journal entries.
 
-The design focuses on clarity, accessibility and self-reflection without performance pressure.
+The design focuses on clarity, accessibility and self-reflection without performance pressure. I prioritised reflection over scoring or streaks.
+
+A next step would be to explore whether the first check-in is easy to understand and whether the overview supports reflection without creating pressure. Before a real launch, privacy, data minimisation and secure handling of personal information would need to be explored.
 
 ## Tech Stack
 
