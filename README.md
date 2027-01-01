@@ -2,7 +2,7 @@
 
 *Small moments for yourself.*
 
-A personal digital health portfolio project exploring a low-pressure approach to everyday wellbeing, self-reflection and recovery.
+A personal digital health project exploring how small moments of reflection can help people become more aware of their own needs and discover what might help them in everyday life.
 
 [View live demo](https://my-mindful-journal.vercel.app/)
 
@@ -12,7 +12,9 @@ A personal digital health portfolio project exploring a low-pressure approach to
 
 ## Product idea
 
-In everyday life, it can be difficult to pause and notice our own needs. I wanted to explore how a simple digital journal might support reflection without adding another obligation.
+When we feel tired, sleep is often the first thing that comes to mind. Sometimes, though, what we need is a little movement, time alone or a break from everyday demands.
+
+I wanted to explore how a simple digital journal could help people notice what they need, without turning wellbeing into another obligation.
 
 ## From 1.0 to 2.0
 
@@ -24,7 +26,7 @@ In everyday life, it can be difficult to pause and notice our own needs. I wante
 | Wellbeing overview | Descriptive 7- and 30-day review of recorded needs and reflections |
 | Rose-coloured design | Forest green and cream visual system |
 
-The seven types of rest inspired the expanded focus: noticing what might help, rather than automatically equating tiredness with a need for sleep.
+My first concept focused on mood and energy. After learning about the seven types of rest in a yoga class, I became interested in how the journal could also help people explore what might suit their needs.
 
 ## Features
 
@@ -39,13 +41,15 @@ The seven types of rest inspired the expanded focus: noticing what might help, r
 
 ## Research and product decisions
 
-An exploratory review of seven direct and adjacent products (including [Daylio](https://daylio.net/), [Stoic](https://www.getstoic.com/features), [Finch](https://finchcare.com/about-finch), [How We Feel](https://howwefeel.org/), [Reflexy](https://reflexy.app/), [Kimochi](https://www.kimochi.app/en) and [Rest Quiz](https://www.restquiz.com/home-page/)) informed the positioning hypothesis. It is not proof of a unique market gap. The project combines optional reflection with different forms of rest and deliberately avoids scores, streaks and mandatory daily tasks.
+I looked at publicly available information on seven existing products (including [Daylio](https://daylio.net/), [Stoic](https://www.getstoic.com/features), [Finch](https://finchcare.com/about-finch), [How We Feel](https://howwefeel.org/), [Reflexy](https://reflexy.app/), [Kimochi](https://www.kimochi.app/en) and [Rest Quiz](https://www.restquiz.com/home-page/)) to understand how other approaches support reflection and wellbeing. Short check-ins and guided reflection are already established patterns.
+
+I prioritised keeping the check-in short and letting users decide whether they want to explore rest more deeply. The suggestions are not tasks. I deliberately left out scores, streaks and mandatory daily goals. Whether this approach creates a meaningful benefit remains a question for further user research.
 
 The review describes recorded entries, not causes, conditions or diagnoses. The seven forms of rest are adapted from [Saundra Dalton-Smith's model](https://ideas.ted.com/the-7-types-of-rest-that-every-person-needs/).
 
 ## Testing and iteration
 
-The prototype was refined through design reviews, simulated mobile keyboard checks, contrast calculations, automated functional checks and semantic checks of 55 generated view/data-state snapshots. The product owner additionally confirmed swipe-to-delete and the timer sound on an iPhone. The automated tests are not a substitute for complete device testing or formal accessibility certification.
+Through repeated prototype testing, I refined navigation, journal interactions, the pause timer, text and colour contrast. I also checked swipe-to-delete and the timer sound on my iPhone. Automated functional and semantic checks included 55 generated views and data states; further real-device and accessibility testing is still needed.
 
 Formal external user research has not yet been conducted.
 
