@@ -83,6 +83,17 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px sol
 .bar{min-width:20px}
 .bar span{background:#52735b}
 html{scroll-padding-bottom:108px}
+@media(max-width:699px){
+ html,body{background:var(--paper)}
+ .content{padding-bottom:max(105px,calc(85px + env(safe-area-inset-bottom)))}
+ html{scroll-padding-bottom:max(108px,calc(88px + env(safe-area-inset-bottom)))}
+}
+html.keyboard-editing,html.keyboard-editing body{background:var(--paper);min-height:var(--keyboard-visible-height,100dvh);scroll-padding-bottom:18px}
+html.keyboard-editing .shell{min-height:var(--keyboard-visible-height,100dvh)}
+html.keyboard-editing .nav{display:none}
+html.keyboard-editing .content{padding-bottom:24px}
+html.keyboard-editing textarea{scroll-margin-block:12px}
+
 </style>
 </head>
 <body>
@@ -162,7 +173,42 @@ function togglePause(){if(timer!==null){remainingMs=Math.max(0,timerEnd-Date.now
 function formatTime(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function hasDraft(){return !!(draft&&(draft.note.trim()||draft.mood||draft.energy||draft.need))}
 function saveDraft(kind,dest='journal'){if(!hasDraft())return;const old=editId?data.find(e=>e.id===editId):null;const e={id:old?.id||'n'+String(Date.now())+String(++seq),date:old?.date||dateAt(0),createdAt:old?(old.createdAt||0):Date.now(),createdSeq:old?(old.createdSeq||0):seq,kind:old?.kind||kind,mood:draft.mood||'',energy:draft.energy||'',need:draft.need||'',note:draft.note.trim(),prompt:old?.prompt||(page==='rest-detail'?rests[restIndex][3]:page==='topic-detail'?topics[topicIndex].question:'')};data=data.filter(x=>x.id!==e.id).concat(e);dataDirty=true;if(dest==='journal')journalFilter='all';draft=null;editId=dest==='detail'?e.id:null;page=dest;notice='Eintrag gespeichert.';announce(notice);render(true)}
-function render(focus=false){closeSwipe();let active=page==='editor'?(editorOrigin==='detail'?detailOrigin:editorOrigin):page==='detail'?detailOrigin:page==='home'||page==='check'||page==='pause'?'home':page==='discover'||page==='rest'||page==='topic-detail'||page==='rest-detail'?'discover':page==='review'?'review':'journal';$('#nav').innerHTML=navs.map(([p,l,i])=>'<button data-action="nav:'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i)+'<span>'+l+'</span></button>').join('');let fn={home,discover,rest,'rest-detail':reflection,'topic-detail':reflection,check,journal,editor,review,detail,pause}[page];let markup=fn();if(notice)markup=markup.replace('</h1>','</h1><div class="notice">'+esc(notice)+'</div>');content.innerHTML=markup;if(focus){window.scrollTo(0,0);(content.querySelector?.('h1')||content).focus({preventScroll:true})}}
+// Keep the bottom navigation out of the way while the mobile keyboard owns the viewport.
+let keyboardSession=false,keyboardPending=false,keyboardBase=0,keyboardWidth=0,keyboardGeneration=0;
+function isWritingField(el){return !!el&&!el.disabled&&!el.readOnly&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&['text','search','email','tel','url','password','number'].includes(el.type))||el.isContentEditable===true)}
+function syncKeyboardMode(){
+ const root=document.documentElement;
+ if(!root?.classList||!window.matchMedia)return;
+ const touch=window.matchMedia('(pointer: coarse)').matches||(window.navigator?.maxTouchPoints>0&&root.clientWidth<700);
+ const vv=window.visualViewport;
+ const layout=Math.max(root.clientHeight||0,window.innerHeight||0),width=root.clientWidth||window.innerWidth;
+ const visual=vv?.height||layout,focused=isWritingField(document.activeElement);
+ if(width!==keyboardWidth){keyboardWidth=width;keyboardBase=layout}
+ if(!keyboardBase||(!keyboardSession&&!focused))keyboardBase=Math.max(layout,visual);
+ const unzoomed=!vv||Math.abs((vv.scale||1)-1)<.05;
+ const shrunk=!!vv&&unzoomed&&Math.max(keyboardBase,layout)-visual>120;
+ if(focused&&shrunk){keyboardSession=true;keyboardPending=false}
+ if(keyboardSession&&shrunk)keyboardPending=false;
+ const panned=!!vv&&unzoomed&&keyboardSession&&focused&&vv.offsetTop>8;
+ if(!shrunk&&!panned&&!keyboardPending){keyboardSession=false;keyboardBase=Math.max(layout,visual)}
+ if(!focused)keyboardPending=false;
+ const hide=touch&&(vv?((focused&&keyboardPending)||(keyboardSession&&(shrunk||panned))):focused);
+ root.classList.toggle('keyboard-editing',!!hide);
+ if(hide&&visual>0)root.style.setProperty('--keyboard-visible-height',Math.round(visual)+'px');
+ else root.style.removeProperty('--keyboard-visible-height');
+}
+document.addEventListener('focusin',e=>{
+ if(!isWritingField(e.target))return;
+ keyboardSession=true;keyboardPending=true;
+ const token=++keyboardGeneration;
+ syncKeyboardMode();
+ window.setTimeout?.(()=>{if(token===keyboardGeneration){keyboardPending=false;syncKeyboardMode()}},700);
+});
+document.addEventListener('focusout',()=>{keyboardPending=false;keyboardGeneration++;window.setTimeout?.(syncKeyboardMode,0)});
+window.visualViewport?.addEventListener('resize',syncKeyboardMode);
+window.visualViewport?.addEventListener('scroll',syncKeyboardMode);
+window.addEventListener?.('resize',syncKeyboardMode);
+function render(focus=false){closeSwipe();let active=page==='editor'?(editorOrigin==='detail'?detailOrigin:editorOrigin):page==='detail'?detailOrigin:page==='home'||page==='check'||page==='pause'?'home':page==='discover'||page==='rest'||page==='topic-detail'||page==='rest-detail'?'discover':page==='review'?'review':'journal';$('#nav').innerHTML=navs.map(([p,l,i])=>'<button data-action="nav:'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i)+'<span>'+l+'</span></button>').join('');let fn={home,discover,rest,'rest-detail':reflection,'topic-detail':reflection,check,journal,editor,review,detail,pause}[page];let markup=fn();if(notice)markup=markup.replace('</h1>','</h1><div class="notice">'+esc(notice)+'</div>');content.innerHTML=markup;if(focus){window.scrollTo(0,0);(content.querySelector?.('h1')||content).focus({preventScroll:true})}syncKeyboardMode()}
 function blank(){return {mood:'',energy:'',need:'',note:''}}
 const SWIPE_WIDTH=96;let openSwipe=null,gesture=null,swipeClickId='',swipeClickUntil=0;
 function moveSwipe(row,offset,dragging=false){if(!row)return;row.classList.toggle('dragging',dragging);row.style.setProperty('--swipe-x',offset+'px');const actions=row.querySelector('.swipe-actions');actions.hidden=offset===0&&!dragging;const more=row.querySelector('.swipe-more');more.setAttribute('aria-expanded',String(offset===-SWIPE_WIDTH&&!dragging));const del=actions.querySelector('button');del.tabIndex=offset===-SWIPE_WIDTH&&!dragging?0:-1;if(offset===-SWIPE_WIDTH&&!dragging)actions.removeAttribute('aria-hidden');else actions.setAttribute('aria-hidden','true')}
