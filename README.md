@@ -43,7 +43,7 @@ My first concept focused on mood and energy. After learning about the seven type
 
 I looked at publicly available information on seven existing products (including [Daylio](https://daylio.net/), [Stoic](https://www.getstoic.com/features), [Finch](https://finchcare.com/about-finch), [How We Feel](https://howwefeel.org/), [Reflexy](https://reflexy.app/), [Kimochi](https://www.kimochi.app/en) and [Rest Quiz](https://www.restquiz.com/home-page/)) to understand how other approaches support reflection and wellbeing. Short check-ins and guided reflection are already established patterns.
 
-I prioritised keeping the check-in short and letting users decide whether they want to explore rest more deeply. The suggestions are not tasks. I deliberately left out scores, streaks and mandatory daily goals. Whether this approach creates a meaningful benefit remains a question for further user research.
+I prioritised keeping the check-in short and letting users decide whether they want to explore rest more deeply. The suggestions are not tasks. I deliberately left out scores, streaks and mandatory daily goals. Whether people find this combination useful would be an interesting question for initial feedback.
 
 The review describes recorded entries, not causes, conditions or diagnoses. The seven forms of rest are adapted from [Saundra Dalton-Smith's model](https://ideas.ted.com/the-7-types-of-rest-that-every-person-needs/).
 
@@ -53,10 +53,13 @@ Through repeated prototype testing, I refined navigation, journal interactions, 
 
 Formal external user research has not yet been conducted.
 
-## Next steps
+## Possible next steps
 
-- Exploratory user testing with approximately five people
-- Evaluate whether the check-in, recovery options and review are understood without adding pressure
+This is a personal portfolio project, not a planned product launch. If the opportunity arises, I would like to try the prototype with one to three people and gather initial feedback on ease of use, the rest suggestions and the review. This would not constitute formal validation.
+
+For real-world use, further work would be needed, including:
+
+- More extensive user research
 - Further browser, real-device and assistive-technology testing
 - Professional review of health-related content
 - Privacy, data minimisation and secure storage before real personal use
