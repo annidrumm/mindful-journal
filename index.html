@@ -75,6 +75,14 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px sol
 .rest-ideas li{position:relative;background:var(--white);border:1px solid var(--line);border-radius:11px;padding:12px 12px 12px 29px;color:var(--text);font-size:15px;line-height:1.45}
 .rest-ideas li::before{content:"";position:absolute;left:13px;top:20px;width:6px;height:6px;border-radius:50%;background:var(--forest)}
 @media(max-width:350px){.discover-grid{gap:9px}.discover-grid .topic-tile{padding:14px 7px}.topic-tile .topic-description{font-size:12px}.discover-heading{font-size:21px}}
+/* Acceptance QA: readable wrapping and comfortable touch controls. */
+.back,.range button{min-height:44px}
+.options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.option,.data-line strong{min-width:0;overflow-wrap:anywhere}
+.data-line strong{flex:0 1 auto}
+.bar{min-width:20px}
+.bar span{background:#52735b}
+html{scroll-padding-bottom:108px}
 </style>
 </head>
 <body>
@@ -102,7 +110,7 @@ const restIdeas=[
  ['Etwas Kleines tun, das zu einem deiner persönlichen Werte passt.','Ein paar Minuten bewusst mit etwas verbringen, das dir wichtig ist.']
 ];
 const fields=[{key:'mood',title:'Wie fühlst du dich gerade?',options:['Ausgeglichen','Erschöpft','Unruhig','Traurig','Zufrieden','Nicht eindeutig']},{key:'energy',title:'Wie viel Energie hast du?',options:['Wenig','Etwas','Viel','Schwer einzuschätzen']},{key:'need',title:'Was brauchst du gerade?',options:['Ruhe','Bewegung','Nähe','Freiraum','Orientierung','Inspiration','Ich weiß es noch nicht']}];
-const today=new Date();today.setHours(12,0,0,0);const dateAt=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dateAt=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=d=>new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'long'}).format(new Date(d+'T12:00:00'));
 const sample=(i,off,mood,energy,need,note)=>({id:'s'+i,date:dateAt(off),kind:'Check-in',mood,energy,need,note});
 const first=[sample(1,-5,'Ausgeglichen','Etwas','Ruhe','Ein Spaziergang in der Mittagspause.'),sample(2,-3,'Zufrieden','Viel','Nähe','Zeit mit einer Freundin.'),sample(3,-1,'Erschöpft','Wenig','Ruhe','Am Abend das Handy beiseitegelegt.')];
@@ -130,7 +138,7 @@ function editorChanged(){if(!draft)return false;if(!editId)return !!draft.note.t
 function discardAllowed(){let changed=page==='editor'?editorChanged():page==='check'?hasDraft():['rest-detail','topic-detail'].includes(page)&&!!draft?.note.trim();return !changed||confirm('Nicht gespeicherte Änderungen verwerfen?')}
 function leaveTo(dest){if(!discardAllowed())return;draft=null;if(dest!=='detail')editId=null;if(page==='check')step=0;go(dest)}
 function title(t){return '<h1 tabindex="-1">'+esc(t)+'</h1>'}
-function entries(){return [...data].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id))}
+function entries(){return [...data].sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0)||(b.createdSeq||0)-(a.createdSeq||0)||b.id.localeCompare(a.id,'de',{numeric:true}))}
 function entryMeta(e){const name=e.kind.split(' · ')[0],r=rests.find(x=>x[0]===name),t=topics.find(x=>x.name===name);return r?{type:'rest',label:name,tag:'Erholung',icon:r[1],prompt:e.prompt||r[3]}:t?{type:'reflection',label:name,tag:'Reflexion',icon:t.icon,prompt:e.prompt||t.question}:e.kind==='Check-in'?{type:'check',label:'Check-in',tag:'',icon:'sliders'}:{type:'note',label:'Freie Notiz',tag:'',icon:'note'}}
 function entryRow(e,showDate=true){const m=entryMeta(e),summary=e.note?e.note.slice(0,100)+(e.note.length>100?'…':''):[e.mood,e.energy,e.need].filter(Boolean).join(' · ')||'Keine Notiz';return '<button type="button" class="row-btn journal-row" data-action="detail" data-id="'+esc(e.id)+'">'+icon(m.icon,25)+'<div class="rowtext">'+(m.tag?'<p class="entry-type">'+esc(m.tag)+'</p>':'')+'<h3>'+esc(m.label)+'</h3>'+(showDate?'<p class="entry-date">'+esc(fmt(e.date))+'</p>':'')+'<p class="entry-summary">'+esc(summary)+'</p></div><span class="end">'+icon('chevron',20)+'</span></button>'}
 function swipeEntry(e){const name=entryMeta(e).label+' vom '+fmt(e.date),id=esc(e.id);return '<div class="swipe-entry" data-entry-id="'+id+'"><div class="swipe-front">'+entryRow(e,false)+'<button type="button" class="swipe-more" data-action="journal:actions" data-id="'+id+'" aria-expanded="false" aria-label="'+esc('Aktionen für '+name)+'">'+icon('more',22)+'</button></div><div class="swipe-actions" hidden><button type="button" class="swipe-delete" data-action="journal:delete" data-id="'+id+'" aria-label="'+esc(name+' löschen')+'">'+icon('trash',21)+'<span>Löschen</span></button></div></div>'}
@@ -153,7 +161,7 @@ function togglePause(){if(timer!==null){remainingMs=Math.max(0,timerEnd-Date.now
 
 function formatTime(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function hasDraft(){return !!(draft&&(draft.note.trim()||draft.mood||draft.energy||draft.need))}
-function saveDraft(kind,dest='journal'){if(!hasDraft())return;const old=editId?data.find(e=>e.id===editId):null;const e={id:old?.id||'n'+String(Date.now())+String(++seq),date:old?.date||dateAt(0),kind:old?.kind||kind,mood:draft.mood||'',energy:draft.energy||'',need:draft.need||'',note:draft.note.trim(),prompt:old?.prompt||(page==='rest-detail'?rests[restIndex][3]:page==='topic-detail'?topics[topicIndex].question:'')};data=data.filter(x=>x.id!==e.id).concat(e);dataDirty=true;if(dest==='journal')journalFilter='all';draft=null;editId=dest==='detail'?e.id:null;page=dest;notice='Eintrag gespeichert.';announce(notice);render(true)}
+function saveDraft(kind,dest='journal'){if(!hasDraft())return;const old=editId?data.find(e=>e.id===editId):null;const e={id:old?.id||'n'+String(Date.now())+String(++seq),date:old?.date||dateAt(0),createdAt:old?(old.createdAt||0):Date.now(),createdSeq:old?(old.createdSeq||0):seq,kind:old?.kind||kind,mood:draft.mood||'',energy:draft.energy||'',need:draft.need||'',note:draft.note.trim(),prompt:old?.prompt||(page==='rest-detail'?rests[restIndex][3]:page==='topic-detail'?topics[topicIndex].question:'')};data=data.filter(x=>x.id!==e.id).concat(e);dataDirty=true;if(dest==='journal')journalFilter='all';draft=null;editId=dest==='detail'?e.id:null;page=dest;notice='Eintrag gespeichert.';announce(notice);render(true)}
 function render(focus=false){closeSwipe();let active=page==='editor'?(editorOrigin==='detail'?detailOrigin:editorOrigin):page==='detail'?detailOrigin:page==='home'||page==='check'||page==='pause'?'home':page==='discover'||page==='rest'||page==='topic-detail'||page==='rest-detail'?'discover':page==='review'?'review':'journal';$('#nav').innerHTML=navs.map(([p,l,i])=>'<button data-action="nav:'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i)+'<span>'+l+'</span></button>').join('');let fn={home,discover,rest,'rest-detail':reflection,'topic-detail':reflection,check,journal,editor,review,detail,pause}[page];let markup=fn();if(notice)markup=markup.replace('</h1>','</h1><div class="notice">'+esc(notice)+'</div>');content.innerHTML=markup;if(focus){window.scrollTo(0,0);(content.querySelector?.('h1')||content).focus({preventScroll:true})}}
 function blank(){return {mood:'',energy:'',need:'',note:''}}
 const SWIPE_WIDTH=96;let openSwipe=null,gesture=null,swipeClickId='',swipeClickUntil=0;
