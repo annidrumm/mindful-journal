@@ -103,6 +103,9 @@ html.keyboard-editing .nav{display:none}
 html.keyboard-editing .content{padding-bottom:24px}
 html.keyboard-editing textarea{scroll-margin-block:12px}
 
+
+.prototype-version{font-size:12px;line-height:1.5;color:#596b61;text-align:center;overflow-wrap:anywhere;letter-spacing:normal;font-weight:400}.prototype-version span{display:block}
+.prototype-version{margin:24px 0 0;padding:0 6px}
 </style>
 </head>
 <body>
@@ -113,6 +116,7 @@ html.keyboard-editing textarea{scroll-margin-block:12px}
 <nav class="nav" aria-label="Hauptnavigation" id="nav"></nav>
 <div class="sr-only" id="status" role="status" aria-live="polite"></div>
 </div>
+<script src="version.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -217,7 +221,7 @@ document.addEventListener('focusout',()=>{keyboardPending=false;keyboardGenerati
 window.visualViewport?.addEventListener('resize',syncKeyboardMode);
 window.visualViewport?.addEventListener('scroll',syncKeyboardMode);
 window.addEventListener?.('resize',syncKeyboardMode);
-function render(focus=false){closeSwipe();let active=page==='editor'?(editorOrigin==='detail'?detailOrigin:editorOrigin):page==='detail'?detailOrigin:page==='home'||page==='check'||page==='pause'?'home':page==='discover'||page==='rest'||page==='topic-detail'||page==='rest-detail'?'discover':page==='review'?'review':'journal';$('#nav').innerHTML=navs.map(([p,l,i])=>'<button data-action="nav:'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i)+'<span>'+l+'</span></button>').join('');let fn={home,discover,rest,'rest-detail':reflection,'topic-detail':reflection,check,journal,editor,review,detail,pause}[page];let markup=fn();if(notice)markup=markup.replace('</h1>','</h1><div class="notice">'+esc(notice)+'</div>');content.innerHTML=markup;if(focus){window.scrollTo(0,0);(content.querySelector?.('h1')||content).focus({preventScroll:true})}syncKeyboardMode()}
+function render(focus=false){closeSwipe();let active=page==='editor'?(editorOrigin==='detail'?detailOrigin:editorOrigin):page==='detail'?detailOrigin:page==='home'||page==='check'||page==='pause'?'home':page==='discover'||page==='rest'||page==='topic-detail'||page==='rest-detail'?'discover':page==='review'?'review':'journal';$('#nav').innerHTML=navs.map(([p,l,i])=>'<button data-action="nav:'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i)+'<span>'+l+'</span></button>').join('');let fn={home,discover,rest,'rest-detail':reflection,'topic-detail':reflection,check,journal,editor,review,detail,pause}[page];let markup=fn();if(notice)markup=markup.replace('</h1>','</h1><div class="notice">'+esc(notice)+'</div>');content.innerHTML=markup;if(window.createPrototypeVersion)content.append(window.createPrototypeVersion());if(focus){window.scrollTo(0,0);(content.querySelector?.('h1')||content).focus({preventScroll:true})}syncKeyboardMode()}
 function blank(){return {mood:'',energy:'',need:'',note:''}}
 const SWIPE_WIDTH=96;let openSwipe=null,gesture=null,swipeClickId='',swipeClickUntil=0;
 function moveSwipe(row,offset,dragging=false){if(!row)return;row.classList.toggle('dragging',dragging);row.style.setProperty('--swipe-x',offset+'px');const actions=row.querySelector('.swipe-actions');actions.hidden=offset===0&&!dragging;const more=row.querySelector('.swipe-more');more.setAttribute('aria-expanded',String(offset===-SWIPE_WIDTH&&!dragging));const del=actions.querySelector('button');del.tabIndex=offset===-SWIPE_WIDTH&&!dragging?0:-1;if(offset===-SWIPE_WIDTH&&!dragging)actions.removeAttribute('aria-hidden');else actions.setAttribute('aria-hidden','true')}

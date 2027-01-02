@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node scripts/build-version.cjs",
+  "outputDirectory": "."
+}

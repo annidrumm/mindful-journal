@@ -6,6 +6,10 @@ A personal digital health project exploring how small moments of reflection can 
 
 [View live demo](https://my-mindful-journal.vercel.app/)
 
+## Version
+
+Current product version: **2.0.0**. The app displays the version at the end of the page content. Preview deployments additionally show the Git branch and short commit SHA when provided by Vercel. The version is maintained in `version.js`; update it for product releases, and use the build identifier to distinguish individual changes within a version.
+
 ## Preview
 
 ![Illustrative Mindful Journal 2.0 cover showing types of rest and a needs review in forest green](assets/preview-v2.webp)
