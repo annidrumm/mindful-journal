@@ -103,6 +103,35 @@ html.keyboard-editing .nav{display:none}
 html.keyboard-editing .content{padding-bottom:24px}
 html.keyboard-editing textarea{scroll-margin-block:12px}
 
+
+
+
+.prototype-dock{--version-bg:#ecece2;--version-ink:#40554a;--version-line:#d6d9cd}
+.prototype-version{background:var(--version-bg);color:var(--version-ink);font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;display:flex;flex-direction:column-reverse;border-top:1px solid var(--version-line);padding-bottom:env(safe-area-inset-bottom,0px);min-width:0}
+.prototype-version-label{margin:0;padding:4px 12px;color:inherit;font:inherit;overflow-wrap:anywhere}
+.prototype-version-toggle{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 12px;color:inherit;background:transparent;border:0;font:inherit;overflow-wrap:anywhere}
+.prototype-chevron{width:7px;height:7px;flex-shrink:0;border-top:1.6px solid currentColor;border-left:1.6px solid currentColor;transform:rotate(45deg);margin-top:4px}
+.prototype-version-toggle[aria-expanded=true] .prototype-chevron{transform:rotate(225deg);margin-top:-4px}
+.prototype-build-panel[hidden]{display:none}
+.prototype-build-panel{text-align:left;overflow:auto;max-height:min(40vh,280px);max-height:min(40dvh,280px);padding:12px 18px;border-bottom:1px solid var(--version-line);color:inherit;overscroll-behavior:contain}
+.prototype-build-panel h2{margin:0 0 8px;font:600 14px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:inherit;letter-spacing:normal}
+.prototype-build-panel dl{margin:0 0 8px;display:grid;gap:4px}
+.prototype-build-panel dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;align-items:baseline}
+.prototype-build-panel dt,.prototype-build-panel dd{margin:0;font:inherit;overflow-wrap:anywhere;user-select:text}
+.prototype-build-panel dd{text-align:right;font-weight:600}
+.prototype-copy{min-height:44px;width:100%;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:600 12px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;padding:7px}
+.prototype-copy-status{margin:4px 0 0;font:inherit;color:inherit}
+.prototype-copy-status:empty{display:none}
+.prototype-version button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+
+.prototype-dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);z-index:5;background:var(--paper)}
+.prototype-dock .nav{position:static;width:100%;transform:none;padding:8px 8px 8px;left:auto;bottom:auto;border-radius:0}
+.content{padding-bottom:calc(var(--prototype-dock-height,120px) + 18px)}
+html{scroll-padding-bottom:calc(var(--prototype-dock-height,120px) + 12px)}
+html.keyboard-editing .prototype-dock{display:none}
+html.keyboard-editing .content{padding-bottom:24px}
+@media(min-width:700px){.prototype-dock{width:min(calc(100% - 2px),478px);border-radius:0 0 26px 26px;overflow:hidden}.content{padding-bottom:calc(var(--prototype-dock-height,120px) + 22px)}}
+@media(min-width:700px){html.keyboard-editing .content{padding-bottom:24px}}
 </style>
 </head>
 <body>
@@ -110,9 +139,10 @@ html.keyboard-editing textarea{scroll-margin-block:12px}
 <header class="top"><span class="wordmark">mindful journal.</span><button class="demo-button" id="demoToggle" aria-expanded="false" aria-controls="demoPanel">Demo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
 <div id="demoPanel" class="demo-panel" hidden><strong>Demo-Einstellungen</strong><p>Nur Testdaten verwenden. Änderungen gehen beim Neuladen oder Szenariowechsel verloren.</p><label for="scenario">Demo-Szenario</label><select id="scenario"><option value="empty">Erste Nutzung</option><option value="first" selected>Erste Einträge</option><option value="week">Eine Woche</option><option value="full">Mehrere Wochen</option><option value="irregular">Unregelmäßige Nutzung</option><option value="partial">Unvollständige Einträge</option></select><p class="demo-privacy">Keine persönlichen Daten eingeben.</p><p id="demoStatus" class="demo-status" hidden></p></div>
 <main id="content" class="content" tabindex="-1"><h1>Heute</h1><section class="hero check-hero"><h2>Wie geht es dir?</h2><p style="color:#fffdf7">Diese Ansicht ist eine Vorschau. Öffne die HTML-Datei in einem Browser mit JavaScript, um den Check-in und alle weiteren Bereiche auszuprobieren.</p></section><p class="fineprint">Die Live-Version bleibt unverändert. Die interaktive Chat-Vorschau ist ebenfalls verfügbar.</p></main>
-<nav class="nav" aria-label="Hauptnavigation" id="nav"></nav>
+<div class="prototype-dock" id="prototype-dock"><nav class="nav" aria-label="Hauptnavigation" id="nav"></nav></div>
 <div class="sr-only" id="status" role="status" aria-live="polite"></div>
 </div>
+<script src="version.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,5 +268,6 @@ document.addEventListener('input',e=>{if(e.target.id==='note'&&draft){draft.note
 $('#demoToggle').addEventListener('click',()=>{$('#demoPanel').hidden=!$('#demoPanel').hidden;$('#demoToggle').setAttribute('aria-expanded',String(!$('#demoPanel').hidden));if($('#demoPanel').hidden){$('#demoStatus').hidden=true;$('#demoStatus').textContent=''}});
 $('#scenario').addEventListener('change',e=>{const next=e.target.value;if(!Object.hasOwn(demoSets,next)||next===scenario)return;if((dataDirty||(page==='editor'?editorChanged():hasDraft())||timerStarted)&&!confirm('Demo-Szenario wechseln? Deine Änderungen und eine laufende Pause gehen dabei verloren.')){e.target.value=scenario;return}resetPause();scenario=next;data=structuredClone(demoSets[next]);dataDirty=false;draft=null;editId=null;editorOrigin='journal';detailOrigin='journal';range=7;journalFilter='all';page='home';notice='';render();$('#demoStatus').textContent='Szenario gewechselt.';$('#demoStatus').hidden=false;announce('Demo-Szenario gewechselt.')});
 render();
+if(window.mountPrototypeVersion)window.mountPrototypeVersion(document.getElementById("prototype-dock"));
 </script>
 </body></html>
