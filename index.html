@@ -65,6 +65,19 @@ body{background:#eee8e4;color:var(--ink)}.phone{background:var(--paper);color:va
 .timer .clock{font-weight:500;color:#352c2a}.pause-screen .guide{color:#352c2a}.save-status{color:#67423d}
 button:focus-visible,textarea:focus-visible{outline:3px solid #67423d;outline-offset:3px}
 @media(max-width:520px){.phone .content{padding:10px 18px 20px}.phone h1{font-size:28px}.stack{gap:14px}}
+
+/* Archive-only version dock: original prototype content and interactions unchanged. */
+.archive-version{position:relative;flex-shrink:0;z-index:20;background:#f7f0ec;border-top:1px solid var(--line);color:#67423d;font-size:12px;line-height:1.45;text-align:center}
+.archive-version summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;list-style:none;cursor:pointer}
+.archive-version summary::-webkit-details-marker{display:none}
+.archive-version summary:focus-visible{outline:2px solid #67423d;outline-offset:-3px}
+.archive-version .archive-chevron{width:7px;height:7px;border-top:1.5px solid currentColor;border-left:1.5px solid currentColor;transform:rotate(45deg);margin-top:4px}
+.archive-version[open] .archive-chevron{transform:rotate(225deg);margin-top:-3px}
+.archive-version-info{position:absolute;bottom:100%;left:0;right:0;background:#f7f0ec;border-top:1px solid var(--line);padding:12px 16px;text-align:left;box-shadow:0 -4px 12px #0000000d}
+.archive-version-info dl{margin:8px 0 0;display:grid;grid-template-columns:1fr auto;gap:5px 12px}
+.archive-version-info dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:520px){.phone .nav{padding-bottom:7px}.archive-version summary{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+
 </style>
 </head>
 <body><main class="stage">
@@ -74,6 +87,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #67423d;outline-of
 <header id="top" class="top"></header>
 <div id="content" class="content"></div>
 <nav id="nav" class="nav" aria-label="Hauptnavigation"></nav>
+<details class="archive-version" aria-label="Versionsinformationen"><summary>v1.0 · Archived <span class="archive-chevron" aria-hidden="true"></span></summary><div class="archive-version-info"><strong>Historischer Prototyp</strong><dl><dt>Version</dt><dd>1.0</dd><dt>Branch</dt><dd>archive-v1-0</dd><dt>Originalstand</dt><dd>dfb6322</dd></dl></div></details>
 </section>
 <p class="scenario-note">Fiktive Demo-Daten · Szenariowechsel setzt Änderungen zurück</p>
 </main>
